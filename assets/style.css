@@ -12,6 +12,8 @@
     --border: #e4e4e0;
     --hover: #f0f0ed;
     --ripple: rgba(0, 0, 0, 0.1);
+    --up: #c96b66;
+    --down: #5f9f7c;
     --code-bg: #2b2d31;
     --code-text: #e3e3e3;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(0, 0, 0, 0.05);
@@ -36,6 +38,8 @@ html.dark {
     --border: #35383d;
     --hover: #2e3035;
     --ripple: rgba(255, 255, 255, 0.14);
+    --up: #dd8a85;
+    --down: #82c4a0;
     --code-bg: #17181b;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
     --shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.35), 0 16px 40px rgba(0, 0, 0, 0.4);
@@ -128,6 +132,48 @@ html.sidebar-hidden .sidebar {
 body.leaving {
     opacity: 0;
     transform: translateY(-8px);
+}
+
+/* 嵌入模式：工作台里 iframe 复用的就是这张页面，去掉所有外壳 */
+html.st-embed-mode .topbar,
+html.st-embed-mode .footer,
+html.st-embed-mode .fab,
+html.st-embed-mode .sidebar,
+html.st-embed-mode .hero {
+    display: none !important;
+}
+
+html.st-embed-mode,
+html.st-embed-mode body {
+    background: transparent;
+}
+
+html.st-embed-mode .page-shell {
+    max-width: none;
+    padding: 0;
+}
+
+html.st-embed-mode .layout {
+    display: block;
+}
+
+html.st-embed-mode .bar {
+    border: 0;
+    box-shadow: none;
+}
+
+html.st-embed-mode .bar:hover {
+    border: 0;
+    box-shadow: none;
+}
+
+html.st-embed-mode .main {
+    gap: 1em;
+}
+
+/* 编辑预览只看图，复盘卡片放本体页 */
+html.st-embed-mode .stock-detail {
+    display: none !important;
 }
 
 ::selection {
@@ -1049,6 +1095,547 @@ html.theme-fade * {
     50% { transform: scaleY(1); }
 }
 
+/* 人生走势 */
+.stock-id {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    min-width: 0;
+}
+
+.stock-ticker {
+    padding: 0.1em 0.55em;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.78em;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    background: var(--hover);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.stock-up { color: var(--up); }
+.stock-down { color: var(--down); }
+
+.stock-quote {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2em 0.8em;
+}
+
+.stock-price {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 1.5em;
+    line-height: 1.3;
+    letter-spacing: 0;
+}
+
+.stock-change {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.88em;
+    letter-spacing: 0;
+}
+
+.stock-count {
+    margin-left: auto;
+    font-size: 0.82em;
+    color: var(--muted);
+}
+
+.stock-spark {
+    display: block;
+    width: 100%;
+    height: 2.8em;
+    margin-top: 0.8em;
+    overflow: visible;
+}
+
+.main .stock-spark {
+    height: 4.2em;
+}
+
+.stock-spark-base {
+    stroke: var(--border);
+    stroke-dasharray: 3 4;
+}
+
+.stock-spark-line {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.stock-title .stock-ticker {
+    margin-left: 0.4em;
+    font-size: 0.36em;
+    vertical-align: 0.55em;
+}
+
+.stock-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.8em 2.2em;
+    margin-bottom: 1.2em;
+}
+
+.stock-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.05em;
+}
+
+.stock-k {
+    font-size: 0.78em;
+    color: var(--muted);
+}
+
+.stock-v {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 1.3em;
+    line-height: 1.4;
+    letter-spacing: 0;
+}
+
+.stock-stat:first-child .stock-v {
+    font-size: 2em;
+    line-height: 1.2;
+}
+
+.stock-ranges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35em;
+    margin-bottom: 0.9em;
+    padding-bottom: 0.85em;
+    border-bottom: 1px dashed var(--border);
+}
+
+.stock-range {
+    padding: 0.18em 0.7em;
+    font-family: inherit;
+    font-size: 0.8em;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: color 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.stock-range:hover {
+    color: var(--text);
+    border-color: var(--border);
+}
+
+.stock-range.active {
+    color: var(--text);
+    background: var(--hover);
+    border-color: var(--border);
+    font-weight: 600;
+}
+
+.stock-board {
+    --ma20: #c07f45;
+    --ma60: #6c8fc4;
+    --market-line: #8b95a1;
+}
+
+.stock-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35em 1.15em;
+    margin: -0.25em 0 0.9em;
+    font-size: 0.8em;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+.stock-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    white-space: nowrap;
+}
+
+.stock-key b {
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: 400;
+    color: var(--text);
+}
+
+.stock-key em {
+    font-style: normal;
+}
+
+.stock-key.tappable {
+    cursor: pointer;
+    transition: opacity 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.stock-key.tappable:hover {
+    color: var(--text);
+}
+
+.stock-key.off {
+    opacity: 0.4;
+}
+
+.stock-key-line {
+    width: 14px;
+    height: 0;
+    border-top: 2px solid var(--text);
+}
+
+.stock-key-line.ma20 { border-top-color: var(--ma20); }
+.stock-key-line.ma60 { border-top-color: var(--ma60); }
+
+.stock-key-line.market {
+    border-top-style: dashed;
+    border-top-color: var(--market-line);
+}
+
+.stock-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.1em;
+    margin-left: auto;
+    font-size: 0.78em;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+.stock-chart-wrap {
+    position: relative;
+}
+
+.stock-chart {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    touch-action: pan-y;
+}
+
+.stock-grid {
+    stroke: var(--border);
+    stroke-dasharray: 2 4;
+}
+
+.stock-axis {
+    stroke: var(--border);
+}
+
+.stock-tick {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 11px;
+    letter-spacing: 0;
+    fill: var(--muted);
+}
+
+.stock-tick-right {
+    fill: var(--market-line);
+}
+
+.stock-base {
+    stroke: var(--muted);
+    stroke-dasharray: 4 4;
+    opacity: 0.45;
+}
+
+.stock-area {
+    color: var(--text);
+    fill: url(#stockFade);
+}
+
+.stock-line {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.stock-ma {
+    fill: none;
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    opacity: 0.9;
+}
+
+.stock-ma20 { stroke: var(--ma20); }
+.stock-ma60 { stroke: var(--ma60); }
+
+.stock-market {
+    fill: none;
+    stroke: var(--market-line);
+    stroke-width: 1;
+    stroke-dasharray: 6 4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    opacity: 0.72;
+}
+
+.stock-hold {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.4;
+    stroke-dasharray: 3 5;
+}
+
+.stock-chart.settled .stock-pt {
+    animation: none;
+}
+
+.stock-now,
+.stock-spark-dot {
+    fill: var(--surface);
+    stroke: var(--text);
+    stroke-width: 1.5;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.stock-spark-dot.stock-up { stroke: var(--up); }
+.stock-spark-dot.stock-down { stroke: var(--down); }
+
+.stock-cross {
+    stroke: var(--muted);
+    stroke-dasharray: 2 3;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+}
+
+.stock-cross.show {
+    opacity: 0.7;
+}
+
+.stock-pt {
+    cursor: pointer;
+    outline: none;
+    animation: stock-pop 0.6s var(--ease) 1s backwards;
+}
+
+.stock-hit {
+    fill: transparent;
+}
+
+.stock-node {
+    fill: var(--muted);
+    stroke: var(--surface);
+    stroke-width: 1.5;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.25s var(--ease);
+}
+
+.stock-pt.up .stock-node { fill: var(--up); }
+.stock-pt.down .stock-node { fill: var(--down); }
+
+.stock-pt:hover .stock-node,
+.stock-pt:focus-visible .stock-node,
+.stock-pt.active .stock-node {
+    transform: scale(1.55);
+}
+
+.stock-pt.active .stock-node {
+    stroke-width: 2;
+}
+
+.stock-tip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    padding: 0.4em 0.8em;
+    font-size: 0.8em;
+    line-height: 1.5;
+    white-space: nowrap;
+    pointer-events: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-hover);
+    transform: translate(-50%, calc(-100% - 16px));
+    transition: left 0.12s ease, top 0.12s ease;
+}
+
+.stock-tip.below {
+    transform: translate(-50%, 18px);
+}
+
+.stock-tip strong {
+    display: block;
+    font-size: 1.05em;
+}
+
+.stock-tip span {
+    color: var(--muted);
+}
+
+.stock-tip b {
+    margin-left: 0.5em;
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: normal;
+}
+
+.stock-detail {
+    transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.stock-detail.swap {
+    opacity: 0;
+    transform: translateY(4px);
+}
+
+.stock-detail-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.4em 1em;
+    padding-bottom: 0.9em;
+    border-bottom: 1px solid var(--border);
+}
+
+.stock-detail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6em;
+    margin-bottom: 0.45em;
+    font-size: 0.82em;
+    color: var(--muted);
+}
+
+.stock-badge {
+    padding: 0.1em 0.55em;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.86em;
+    line-height: 1.5;
+    letter-spacing: 0;
+    color: var(--muted);
+    background: var(--hover);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.stock-detail-title {
+    font-size: 1.45em;
+    line-height: 1.5;
+}
+
+.stock-detail-price {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.88em;
+    letter-spacing: 0;
+    color: var(--muted);
+}
+
+.stock-section {
+    margin-top: 1.1em;
+}
+
+.stock-section h3 {
+    margin-bottom: 0.25em;
+    font-size: 0.88em;
+    font-weight: bold;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+}
+
+.stock-section p {
+    line-height: 2;
+}
+
+.stock-section p + p {
+    margin-top: 0.4em;
+}
+
+.stock-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9em 1em;
+    margin-top: 1.4em;
+    padding-top: 1.1em;
+    border-top: 1px solid var(--border);
+}
+
+.stock-li {
+    display: flex;
+    align-items: center;
+    gap: 0.55em;
+    width: 100%;
+    padding: 0.3em 0.7em;
+    text-align: left;
+    color: var(--muted);
+    border-radius: var(--radius);
+    transition: color 0.2s, background 0.2s, transform 0.3s var(--ease);
+}
+
+.stock-li:hover,
+.stock-li.active {
+    color: var(--text);
+    background: var(--hover);
+}
+
+.stock-li:hover {
+    transform: translateX(4px);
+}
+
+.stock-li-dot {
+    flex: 0 0 auto;
+    width: 0.45em;
+    height: 0.45em;
+    background: var(--muted);
+    border-radius: var(--radius);
+}
+
+.stock-li.stock-up .stock-li-dot { background: var(--up); }
+.stock-li.stock-down .stock-li-dot { background: var(--down); }
+
+.stock-li-date,
+.stock-li-change {
+    flex: 0 0 auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.82em;
+    letter-spacing: 0;
+}
+
+.stock-li-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.stock-empty {
+    padding: 2.5em 0;
+    text-align: center;
+    color: var(--muted);
+}
+
+@keyframes stock-draw {
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes stock-pop {
+    from { opacity: 0; }
+}
+
 @media (max-width: 980px) {
     .layout,
     .layout[data-side="left"] {
@@ -1063,6 +1650,10 @@ html.theme-fade * {
     .toc-side,
     #menu {
         display: none;
+    }
+
+    .home-side .stock-spark {
+        height: 4.2em;
     }
 }
 
@@ -1082,6 +1673,21 @@ html.theme-fade * {
     .fab {
         right: 1.2em;
         bottom: 1.2em;
+    }
+
+    .stock-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6em 1.4em;
+    }
+
+    .stock-stat:first-child .stock-v {
+        font-size: 1.7em;
+    }
+
+    .stock-meta {
+        grid-column: 1 / -1;
+        align-items: flex-start;
     }
 }
 
